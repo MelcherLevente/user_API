@@ -2,9 +2,8 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 const userRepository = require('../repositories/user.repositories')
-const userService = require('../services/user.service')
+const userService = require('./user.service')
 const AppError = require('../utils/AppError')
-const { use } = require('react')
 
 const signToken = (user) => 
     jwt.sign({id: user.id, role: user.role}, config.jwt.secret, {expiresIn: config.jwt.expiresIn})
@@ -22,8 +21,8 @@ module.exports = {
         if(!user || !await bcrypt.compare(password, user.password)){
             throw new AppError('Hibás email vagy jelszó!', 400)
         }
-        const {password: _, ...safeUser} = user.toJSON
-        return {user: safeUser, token: user.signToken(user)}
+        const {password: _, ...safeUser} = user.toJSON()
+        return {user: safeUser, token: signToken(user)}
     },
 
     verifyToken(token){
